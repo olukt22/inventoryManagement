@@ -10,11 +10,11 @@ exports.CreateUser = async (req, res)=> {
     const UserExists = await User.findOne({email});
 
     if(UserExists){
-        return res.status(400).json({message: "a user with this email exists", email: UserExists})
+        return res.status(400).json({message: "a user with this email already exists", email: UserExists})
     }
 
     const newUser = await User.Create({
-        name,.
+        name,
         phoneNumber,
         email,
         password})
@@ -93,12 +93,26 @@ exports.UpdateUser = async(req, res) =>{
     }
 }
 
-exports.deleteUser = async (req, res) =>{
+exports.deleteUser = async(req, res) =>{
     try{
+        const {id} = req.params
+        const deletedUser = await User.findByIdAndDelete(id)
 
+        if (!deletedUser){
+            return res.status(401).json({message: "user details not availablle"})
+        }
+            return res.status(200).json({message: "user details successfully deleted", User:{
+            id: deletedUser._id,
+            name: deletedUser.name,
+            phoneNumber: deletedUser.phoneNumber,
+            password: deletedUser.password}})
     }
     catch(error)
     {
-
+        console.log("error in getUserController", error)
+        if(error.kind==="ObjectId"){
+            return res.status(400).json({message: "Invalid ID format"})
+        }
+        return res.status(500).json({message: "server error", error: error.message})
     }
-}
+}   
