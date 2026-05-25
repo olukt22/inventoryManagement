@@ -1,4 +1,3 @@
-const userModel = require("../models/userModel");
 const User = require("../models/userModel");
 
 exports.CreateUser = async (req, res)=> {
@@ -15,7 +14,7 @@ exports.CreateUser = async (req, res)=> {
     }
 
     const newUser = await User.Create({
-        name,
+        name,.
         phoneNumber,
         email,
         password})
@@ -51,17 +50,19 @@ exports.getUsers = async(req, res)=>{
 
 exports.getUserById = async(req, res) =>{
     try{
-        const {id} = req.params
-        const foundUser = await User.findById(req.params).select("-password");
+        const {id} = req.params;
+        const foundUser = await User.findById(id).select("-password");
+
         if (!foundUser){
-            return res.status(400).json({message: "all fields are required", User: foundUser})
-        }   return res.status(200).json({message: "user id found successfully"})
+            return res.status(404).json({message: "User not found"})
+        }  
+         return res.status(200).json({message: "user id found successfully", user: foundUser})
     }
     catch(error)
     {
         console.log("error in getUserController", error)
         if (error.kind === "ObjectId") {
-        return res.status(400).json({ message: "Invalid User ID format supplied for update" });
+        return res.status(400).json({ message: "Invalid User ID format"});
     }
         return res.status(500).json({message: "server error", error: error.message})
     }
@@ -70,14 +71,18 @@ exports.getUserById = async(req, res) =>{
 exports.UpdateUser = async(req, res) =>{
     try{
         const {id} = req.params
-        const updatedUser = req.body
+        const {name, phoneNumber} = req.body
 
-        if(!updatedUser){
-            return res.status(400).json({message: "User not found"})
+        if(!name || !phoneNumber){
+            return res.status(400).json({message: "please provide a name and phoneNumber to update"})
         }
-        const UserId = await User.findByIdandUpdate(req.params, req.body)
-        return res.status(200).json({message: "user updated successfully", user: UserId})
-    }
+        const updatedUser = await User.findByIdAndUpdate(id, {name, phoneNumber},
+            {new: true}.select("-password"))
+        if (!updatedUse){
+            return res.status(404).json({message: "user not found for update"})
+        }
+        return res.status(200).json({message: "user updated successfully", user: updatedUse});}
+
     catch(error)
     {
         console.log("error in getUserController", error)
@@ -85,5 +90,15 @@ exports.UpdateUser = async(req, res) =>{
         if(error.kind==="ObjectId"){
             return res.status(400).json("Invalid User ID supplied for update")
         }
+    }
+}
+
+exports.deleteUser = async (req, res) =>{
+    try{
+
+    }
+    catch(error)
+    {
+
     }
 }
