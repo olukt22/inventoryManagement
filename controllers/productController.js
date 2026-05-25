@@ -3,7 +3,7 @@ const Product = require("../models/productModel")
 exports.createProduct = async(req, res) =>{ 
     try{
     const {name, price, quantity} = req.body
-    if (!name || price === undefined || quantity === undefined){
+    if (!name || !price || !quantity){
         return res.status(400).json({message: "all fields are required"});
     }
     const newProduct = await Product.create(req.body)
