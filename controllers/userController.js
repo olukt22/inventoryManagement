@@ -1,5 +1,7 @@
 const User = require("../models/userModel");
 
+const bcrypt = require("bcrypt")
+
 exports.CreateUser = async (req, res)=> {
     try{
         const {name, phoneNumber, email, password} = req.body;
@@ -12,6 +14,7 @@ exports.CreateUser = async (req, res)=> {
     if(UserExists){
         return res.status(400).json({message: "a user with this email already exists", email: UserExists})
     }
+    const hashPassword = await bcrypt.hash(password, 30)
 
     const newUser = await User.Create({
         name,
@@ -22,9 +25,7 @@ exports.CreateUser = async (req, res)=> {
         return res.status(201).json({message: "user registered successfully", User:{
             id: newUser._id,
             name: newUser.name,
-            phoneNumber: newUser.phoneNumber,
-            password: newUser.password}
-           
+            phoneNumber: newUser.phoneNumber}
         })  
     }
     catch(error)
@@ -88,8 +89,9 @@ exports.UpdateUser = async(req, res) =>{
         console.log("error in getUserController", error)
 
         if(error.kind==="ObjectId"){
-            return res.status(400).json("Invalid User ID supplied for update")
-        }
+            return res.status(400).json("Invalid User ID supplied for update");}
+        
+            return res.status(500).json({message: "server error", error: error.message})
     }
 }
 
