@@ -35,7 +35,48 @@ exports.CreateUser = async (req, res)=> {
     }
 } 
 
-exports.login = async(req, res)=>
+exports.login = async(req, res)=>{
+    try{
+        const {email, password} = req.body;
+
+        if(!email || !password){
+            return res.status(400).json({message: "incorrect email/password"})
+        }
+
+        const userLogin = await User.findOne({email})
+        if (!userLogin){
+            return res.status(400).json({message: "Invalid email or password"})
+        }
+        const isPasswordCorrect = await bcrypt.compare(password, userLogin.password)
+
+        if(!isPasswordCorrect){
+            return res.status(400).json({message: "invalid email or password"})
+        }
+
+        const token = jwt.sign(
+            {
+                id: user._id,
+                role: user.role
+            },
+        process.env.JWT_SECRET,
+        { expiresin: "id"}
+
+        );
+        res.status(200).json({message:
+             "user logged in successfully", user: {
+            _id: userLogin._id, email: userLogin.email}
+        });
+    }
+    catch(error)
+    {
+        console.log("error in login controller", error)
+    
+        res.status(500).json({message: "server error"});
+    }}
+
+
+
+
 exports.getUsers = async(req, res)=>{
     try{
         const allUsers = await User.find().select("-password");
