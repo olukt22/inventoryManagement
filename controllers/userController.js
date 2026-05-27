@@ -43,14 +43,14 @@ exports.login = async(req, res)=>{
             return res.status(400).json({message: "incorrect email/password"})
         }
 
-        const userLogin = await User.findOne({email})
-        if (!userLogin){
-            return res.status(400).json({message: "Invalid credentials"})
+        const user = await User.findOne({email})
+        if (!user){
+            return res.status(401).json({message: "Invalid credentials"})
         }
-        const isMatch = await bcrypt.compare(password, userLogin.password)
+        const isMatch = await bcrypt.compare(password, user.password)
 
         if(!isMatch){
-            return res.status(400).json({message: "Invalid credentials"})
+            return res.status(401).json({message: "Invalid credentials"})
         }
 
         const token = jwt.sign(
