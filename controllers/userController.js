@@ -35,6 +35,7 @@ exports.CreateUser = async (req, res)=> {
     }
 } 
 
+exports.login = async(req, res)=>
 exports.getUsers = async(req, res)=>{
     try{
         const allUsers = await User.find().select("-password");
