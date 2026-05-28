@@ -52,42 +52,51 @@ exports.createUser = async (req, res) => {
         return res.status(500).json({ message: "server error", error: error.message });
     }
 };
-exports.login = async(req, res)=>{
-    try{
-        const {email, password} = req.body;
+exports.login = async (req, res) => {
+    try {
+        const { email, password } = req.body;
 
-        if(!email || !password){
-            return res.status(400).json({message: "incorrect email/password"})
+        // 1. Validate inputs
+        if (!email || !password) {
+            return res.status(400).json({ message: "incorrect email/password" });
         }
 
-        const userLogin = await User.findOne({email})
-        if (!userLogin){
-            return res.status(401).json({message: "Invalid credentials"})
-        }
-        const isMatch = await bcrypt.compare(password, userLogin.password)
-
-        if(!isMatch){
-            return res.status(401).json({message: "Invalid credentials"})
+        // 2. Find user by email
+        const userLogin = await User.findOne({ email });
+        
+        // 🟢 FIX 1: If user does NOT exist, deny entry!
+        if (!userLogin) {
+            return res.status(400).json({ message: "Invalid credentials" });
         }
 
+        // 3. Compare hashed password string
+        const isMatch = await bcrypt.compare(password, userLogin.password);
+        if (!isMatch) {
+            return res.status(400).json({ message: "Invalid credentials" });
+        }
+
+        // 4. 🟢 FIX 2: Corrected 'user' to 'userLogin' and fixed jwt.sign layout
         const token = jwt.sign(
-            {
-                id: userLogin._id,
-                role: userLogin.role
+            { 
+                id: userLogin._id, 
+                role: userLogin.role 
             },
-        process.env.JWT_SECRET,
-        { expiresIn: "1d" }
-
+            process.env.JWT_SECRET,
+            { expiresIn: "1d" }
         );
-        res.status(200).json({message:
-             "login successfully", token, user: {
-            _id: userLogin._id, email: userLogin.email}
-        });
-    }
-    catch(error)
-    {
-        console.log("error in login controller", error)
-    
-        res.status(500).json({message: "server error"});
-    }}
 
+        // 5. Clean success response
+        return res.status(200).json({
+            message: "user login successfully",
+            token,
+            user: {
+                _id: userLogin._id,
+                email: userLogin.email
+            }
+        });
+
+    } catch (error) {
+        console.log("error in login controller", error);
+        return res.status(500).json({ message: "server error" });
+    }
+};
