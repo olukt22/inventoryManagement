@@ -56,26 +56,17 @@ exports.login = async (req, res) => {
     try {
         const { email, password } = req.body;
 
-        // 1. Validate inputs
         if (!email || !password) {
             return res.status(400).json({ message: "incorrect email/password" });
         }
-
-        // 2. Find user by email
         const userLogin = await User.findOne({ email });
-        
-        // 🟢 FIX 1: If user does NOT exist, deny entry!
         if (!userLogin) {
             return res.status(400).json({ message: "Invalid credentials" });
         }
-
-        // 3. Compare hashed password string
         const isMatch = await bcrypt.compare(password, userLogin.password);
         if (!isMatch) {
             return res.status(400).json({ message: "Invalid credentials" });
         }
-
-        // 4. 🟢 FIX 2: Corrected 'user' to 'userLogin' and fixed jwt.sign layout
         const token = jwt.sign(
             { 
                 id: userLogin._id, 
@@ -84,17 +75,13 @@ exports.login = async (req, res) => {
             process.env.JWT_SECRET,
             { expiresIn: "1d" }
         );
-
-        // 5. Clean success response
         return res.status(200).json({
             message: "user login successfully",
             token,
             user: {
                 _id: userLogin._id,
-                email: userLogin.email
-            }
+                email: userLogin.email }
         });
-
     } catch (error) {
         console.log("error in login controller", error);
         return res.status(500).json({ message: "server error" });
