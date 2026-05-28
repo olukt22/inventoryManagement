@@ -2,39 +2,54 @@ const User = require("../models/userModel");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 
-exports.createUser = async (req, res)=> {
-    try{
-        const {name, phone, email, password, role} = req.body;
+// @desc    Register a new user
+// @route   POST /api/createUser
+exports.createUser = async (req, res) => {
+    try {
+        // Destructure incoming body fields data (Matching your Schema keys)
+        const { name, phone, email, password, role } = req.body;
 
-    if(!name || !phone || !email || !password || !role){
-        return res.status(400).json({message: "all fields are required"})
+        // 1. Validation Check
+        if (!name || !phone || !email || !password || !role) {
+            return res.status(400).json({ message: "all fields are required" });
+        }
+
+        // 2. Check if user already exists
+        const UserExists = await User.findOne({ email });
+        if (UserExists) {
+            return res.status(400).json({
+                message: "a user with this email already exists",
+                email: UserExists
+            });
+        }
+
+        // 3. Hash password securely string
+        const hashPassword = await bcrypt.hash(password, 10);
+
+        // 4. FIX: Lowercase .create handles the Postman crash!
+        const newUser = await User.create({
+            name,
+            phone,           // Maps directly to your Schema key
+            email,
+            password: hashPassword, // Save the secure hashed string!
+            role
+        });
+
+        // 5. Clean Success Response
+        return res.status(201).json({
+            message: "user registered successfully",
+            User: {
+                id: newUser._id,
+                name: newUser.name,
+                phone: newUser.phone
+            }
+        });
+
+    } catch (error) {
+        console.log("Error in CreateUser controller:", error);
+        return res.status(500).json({ message: "server error", error: error.message });
     }
-    const UserExists = await User.findOne({email});
-
-    if(UserExists){
-        return res.status(400).json({message: "a user with this email already exists", email: UserExists})
-    }
-    const hashPassword = await bcrypt.hash(password, 10)
-
-    const newUser = await user.Create({
-        name,
-        phone,
-        email,
-        password: hashPassword,
-        role})
-        
-        return res.status(201).json({message: "user registered successfully", User:{
-            id: newUser._id,
-            name: newUser.name,
-            phone: newUser.phone}
-        })  
-    }
-    catch(error)
-    {
-        console.log("Error in CreateUser controller:", error)
-        return res.status(500).json({message: "server error", error: error.message})
-    }} 
-
+};
 exports.login = async(req, res)=>{
     try{
         const {email, password} = req.body;
