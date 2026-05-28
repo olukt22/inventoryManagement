@@ -2,7 +2,7 @@ const User = require("../models/userModel");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 
-exports.CreateUser = async (req, res)=> {
+exports.createUser = async (req, res)=> {
     try{
         const {name, phoneNumber, email, password} = req.body;
 
