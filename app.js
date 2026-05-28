@@ -15,7 +15,7 @@ app.use(express.json());
 connectDB();
 
 // Routes
-app.use('/api', productRoutes);
+app.use('/api', productRoute);
 app.use('/api', userRoute);
 
 app.listen(process.env.PORT, ()=>{
