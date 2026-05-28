@@ -21,7 +21,6 @@ exports.createUser = async (req, res)=> {
         phone,
         email,
         password})
-
         return res.status(201).json({message: "user registered successfully", User:{
             id: newUser._id,
             name: newUser.name,
@@ -32,8 +31,7 @@ exports.createUser = async (req, res)=> {
     {
         console.log("Error in CreateUser controller:", error)
         return res.status(500).json({message: "server error", error: error.message})
-    }
-} 
+    }} 
 
 exports.login = async(req, res)=>{
     try{
