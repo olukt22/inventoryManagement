@@ -14,7 +14,7 @@ exports.CreateUser = async (req, res)=> {
     if(UserExists){
         return res.status(400).json({message: "a user with this email already exists", email: UserExists})
     }
-    const hashPassword = await bcrypt.hash(password, 30)
+    const hashPassword = await bcrypt.hash(password, 10)
 
     const newUser = await User.Create({
         name,
