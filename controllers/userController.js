@@ -16,7 +16,7 @@ exports.createUser = async (req, res)=> {
     }
     const hashPassword = await bcrypt.hash(password, 10)
 
-    const newUser = await User.Create({
+    const newUser = await user.Create({
         name,
         phone,
         email,
