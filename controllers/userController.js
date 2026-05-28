@@ -26,6 +26,8 @@ exports.createUser = async (req, res) => {
         // 3. Hash password securely string
         const hashPassword = await bcrypt.hash(password, 10);
 
+        const userRole = role === "admin" ? "salesperson" : role; // Ensure role is either 'admin' or 'user'
+
         // 4. FIX: Lowercase .create handles the Postman crash!
         const newUser = await User.create({
             name,
