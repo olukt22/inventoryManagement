@@ -60,11 +60,11 @@ exports.login = async(req, res)=>{
             return res.status(400).json({message: "incorrect email/password"})
         }
 
-        const user = await User.findOne({email})
-        if (!user){
+        const userLogin = await User.findOne({email})
+        if (!userLogin){
             return res.status(401).json({message: "Invalid credentials"})
         }
-        const isMatch = await bcrypt.compare(password, user.password)
+        const isMatch = await bcrypt.compare(password, userLogin.password)
 
         if(!isMatch){
             return res.status(401).json({message: "Invalid credentials"})
@@ -72,8 +72,8 @@ exports.login = async(req, res)=>{
 
         const token = jwt.sign(
             {
-                id: user._id,
-                role: user.role
+                id: userLogin._id,
+                role: userLogin.role
             },
         process.env.JWT_SECRET,
         { expiresIn: "1d" }
