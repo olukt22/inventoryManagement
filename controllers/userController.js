@@ -20,11 +20,13 @@ exports.createUser = async (req, res)=> {
         name,
         phone,
         email,
-        password})
+        password: hashPassword,
+        role})
+        
         return res.status(201).json({message: "user registered successfully", User:{
             id: newUser._id,
             name: newUser.name,
-            phoneNumber: newUser.phone}
+            phone: newUser.phone}
         })  
     }
     catch(error)
