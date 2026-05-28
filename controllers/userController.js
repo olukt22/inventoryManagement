@@ -4,9 +4,9 @@ const jwt = require("jsonwebtoken");
 
 exports.createUser = async (req, res)=> {
     try{
-        const {name, phoneNumber, email, password} = req.body;
+        const {name, phone, email, password, role} = req.body;
 
-    if(!name || !phoneNumber || !email || !password){
+    if(!name || !phone || !email || !password || !role){
         return res.status(400).json({message: "all fields are required"})
     }
     const UserExists = await User.findOne({email});
@@ -18,14 +18,14 @@ exports.createUser = async (req, res)=> {
 
     const newUser = await User.Create({
         name,
-        phoneNumber,
+        phone,
         email,
         password})
 
         return res.status(201).json({message: "user registered successfully", User:{
             id: newUser._id,
             name: newUser.name,
-            phoneNumber: newUser.phoneNumber}
+            phoneNumber: newUser.phone}
         })  
     }
     catch(error)
