@@ -58,7 +58,6 @@ exports.login = async (req, res) => {
         if (!email || !password) {
             return res.status(400).json({ message: "incorrect email/password" });
         }
-
         const userLogin = await User.findOne({ email });
         
         if (!userLogin) { 
@@ -68,7 +67,6 @@ exports.login = async (req, res) => {
         if (!isMatch) {
             return res.status(400).json({ message: "Invalid credentials" });
         }
-
         const token = jwt.sign(
             { id: userLogin._id, role: userLogin.role || "user" },
             process.env.JWT_SECRET || "fallback_secret_key",
@@ -83,7 +81,6 @@ exports.login = async (req, res) => {
                 email: userLogin.email
             }
         });
-
     } catch (error) {
         console.log("error in login controller", error);
         return res.status(500).json({ message: "server error" });
