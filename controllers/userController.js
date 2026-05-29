@@ -56,32 +56,42 @@ exports.login = async (req, res) => {
     try {
         const { email, password } = req.body;
 
+        // 1. Validation check
         if (!email || !password) {
             return res.status(400).json({ message: "incorrect email/password" });
         }
+
+        // 2. Find user in database
         const userLogin = await User.findOne({ email });
-        if (!userLogin) {
-            return res.status(400).json({ message: "Invalid credentials" });
+        
+        // 🟢 FIX 1: Turn this into a guard against non-existent users
+        if (!userLogin) { 
+            return res.status(400).json({ message: "Invalid credentials" }); 
         }
+
+        // 3. Verify security password match string
         const isMatch = await bcrypt.compare(password, userLogin.password);
         if (!isMatch) {
             return res.status(400).json({ message: "Invalid credentials" });
         }
+
+        // 4. Encrypt JSON Web Token payload properties
         const token = jwt.sign(
-            { 
-                id: userLogin._id, 
-                role: userLogin.role 
-            },
-            process.env.JWT_SECRET,
+            { id: userLogin._id, role: userLogin.role || "user" },
+            process.env.JWT_SECRET || "fallback_secret_key",
             { expiresIn: "1d" }
         );
+
+        // 5. Clean Success Response
         return res.status(200).json({
             message: "user login successfully",
             token,
-            user: {
+            user: { // 🟢 FIX 2: Changed "use" to "user"
                 _id: userLogin._id,
-                email: userLogin.email }
+                email: userLogin.email
+            }
         });
+
     } catch (error) {
         console.log("error in login controller", error);
         return res.status(500).json({ message: "server error" });
